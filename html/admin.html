@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SED Cauca - Panel Administrador | Gestión Educativa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f4f7fc;
+            color: #1a2c3e;
+            overflow-x: hidden;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #0b2b3b 0%, #0a1e2a 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            box-shadow: 2px 0 20px rgba(0,0,0,0.08);
+        }
+
+        .sidebar-header {
+            padding: 28px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 24px;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+            background: #2c7da0;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+        .logo-text strong {
+            font-size: 1.2rem;
+            letter-spacing: 0.5px;
+        }
+        .logo-text span {
+            font-size: 0.7rem;
+            opacity: 0.8;
+            font-weight: 400;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 0 16px;
+        }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 18px;
+            border-radius: 14px;
+            font-weight: 500;
+            color: #e0edf2;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        .sidebar-nav a span {
+            font-size: 1.3rem;
+        }
+        .sidebar-nav a:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+        .sidebar-nav a.active {
+            background: #2c7da0;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .sidebar-user {
+            padding: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: auto;
+        }
+        .sidebar-user img {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid #61a5c2;
+        }
+        .sidebar-user strong {
+            font-size: 0.85rem;
+            display: block;
+        }
+        .sidebar-user small {
+            font-size: 0.7rem;
+            opacity: 0.7;
+        }
+
+        /* MAIN */
+        .main-content {
+            flex: 1;
+            overflow-x: auto;
+        }
+
+        .top-bar {
+            background: white;
+            padding: 14px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            border-bottom: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .search-container {
+            display: flex;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 8px 16px;
+            border-radius: 40px;
+            gap: 10px;
+            width: 320px;
+        }
+        .search-icon {
+            font-size: 1.1rem;
+            color: #5f7f9e;
+        }
+        .search-container input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 0.9rem;
+            width: 100%;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .icon-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+        .icon-btn:hover {
+            background: #eef2f6;
+        }
+        .btn-logout {
+            background: #e53e3e;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background 0.2s;
+        }
+        .btn-logout:hover {
+            background: #c53030;
+        }
+
+        /* CONTENT */
+        .content-body {
+            padding: 28px 32px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .page-header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #0f3b4c;
+        }
+        .page-header p {
+            color: #5a7184;
+            margin-top: 4px;
+        }
+        .btn-add {
+            background: #2c7da0;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        .btn-add:hover {
+            background: #1f5e7a;
+            transform: translateY(-2px);
+        }
+
+        /* FILTER BAR */
+        .filter-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 24px 0 20px 0;
+        }
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .tab-btn {
+            background: #f0f4f9;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+            color: #2c3e50;
+            font-size: 0.85rem;
+        }
+        .tab-btn.active {
+            background: #2c7da0;
+            color: white;
+            box-shadow: 0 2px 6px rgba(44,125,160,0.3);
+        }
+        .sort-select {
+            padding: 8px 16px;
+            border-radius: 30px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* CARDS GRID */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 24px;
+            margin-top: 8px;
+        }
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.04);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid #eef2f6;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 28px rgba(0,0,0,0.08);
+        }
+        .card-tag {
+            font-size: 0.7rem;
+            background: #eef2ff;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-weight: 500;
+            color: #2c7da0;
+            margin-bottom: 12px;
+        }
+        .card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+        .location {
+            color: #5f7f9e;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .estado {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 0;
+        }
+        .semaforo {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .semaforo.rojo { background: #e53e3e; box-shadow: 0 0 0 2px #ffe5e5; }
+        .semaforo.verde { background: #2ecc71; }
+        .semaforo.amarillo { background: #f4c542; }
+        .texto-estado {
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        .rector-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f8fafc;
+            padding: 10px 12px;
+            border-radius: 20px;
+            margin: 12px 0;
+        }
+        .avatar {
+            width: 38px;
+            height: 38px;
+            background: #2c7da0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+        .rector-pill div strong {
+            font-size: 0.7rem;
+            color: #5f7f9e;
+            display: block;
+        }
+        .card-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #cbd5e1;
+            padding: 8px 12px;
+            border-radius: 30px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.75rem;
+        }
+        .btn-primary {
+            background: #2c7da0;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.75rem;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary:hover {
+            background: #1f5e7a;
+        }
+        .btn-success {
+            background: #27ae60;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.75rem;
+        }
+        .btn-success:hover {
+            background: #229954;
+        }
+        .btn-danger {
+            background: #e53e3e;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.75rem;
+        }
+        .btn-danger:hover {
+            background: #c53030;
+        }
+        .add-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border: 2px dashed #cbd5e1;
+            background: #fefefe;
+            cursor: pointer;
+        }
+        .plus-circle {
+            font-size: 3rem;
+            font-weight: 300;
+            color: #2c7da0;
+            background: #eef2ff;
+            width: 64px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-bottom: 12px;
+        }
+
+        /* REPORTES SECTION - MEJORADO ESTILO */
+        .reportes-container {
+            background: white;
+            border-radius: 28px;
+            padding: 28px;
+            margin-top: 20px;
+            border: 1px solid #e9edf2;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.02);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+            border-radius: 24px;
+            padding: 24px;
+            text-align: center;
+            border: 1px solid #e9edf2;
+            transition: transform 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+        }
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #0f3b4c;
+        }
+        .stat-label {
+            color: #5a7184;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+        .report-filters {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 28px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-end;
+            border: 1px solid #eef2f6;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+        .report-filter-group {
+            flex: 1;
+            min-width: 180px;
+        }
+        .report-filter-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .report-filter-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            background: #fafcff;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .report-filter-group select:focus {
+            outline: none;
+            border-color: #2c7da0;
+            box-shadow: 0 0 0 3px rgba(44,125,160,0.1);
+        }
+        .btn-generar, .btn-excel {
+            border: none;
+            padding: 12px 24px;
+            border-radius: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            width: 100%;
+            transition: all 0.2s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .btn-generar {
+            background: #2c7da0;
+            color: white;
+            box-shadow: 0 2px 4px rgba(44,125,160,0.2);
+        }
+        .btn-generar:hover {
+            background: #1f5e7a;
+            transform: translateY(-1px);
+        }
+        .btn-excel {
+            background: #27ae60;
+            color: white;
+            box-shadow: 0 2px 4px rgba(39,174,96,0.2);
+        }
+        .btn-excel:hover {
+            background: #229954;
+            transform: translateY(-1px);
+        }
+        .report-table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 20px;
+            border: 1px solid #eef2f6;
+            background: white;
+        }
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 800px;
+        }
+        .report-table th {
+            background: #f8fafd;
+            padding: 16px 20px;
+            text-align: left;
+            font-weight: 700;
+            color: #1e4a6b;
+            border-bottom: 1px solid #e9edf2;
+            font-size: 0.8rem;
+            letter-spacing: 0.3px;
+        }
+        .report-table td {
+            padding: 14px 20px;
+            border-bottom: 1px solid #f0f4f9;
+            color: #2d3e50;
+            vertical-align: middle;
+        }
+        .report-table tr:hover {
+            background: #fafcff;
+        }
+        .badge-estado {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-align: center;
+            background: #eef2ff;
+            color: #2c7da0;
+        }
+        .badge-estado.iniciado { background: #fee2e2; color: #c53030; }
+        .badge-estado.en-desarrollo { background: #fff3e0; color: #c47d2e; }
+        .badge-estado.avanzado { background: #e3f7ec; color: #1e7b48; }
+
+        .section {
+            display: none;
+        }
+        .section.active-section {
+            display: block;
+        }
+
+        /* MODALES */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 32px;
+            padding: 28px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-content h3 {
+            margin-bottom: 20px;
+            color: #0f3b4c;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .form-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+            }
+            .logo-text, .sidebar-user div, .sidebar-nav a span:first-child + span {
+                display: none;
+            }
+            .sidebar-nav a span:first-child {
+                font-size: 1.5rem;
+            }
+            .sidebar-nav a {
+                justify-content: center;
+            }
+            .content-body {
+                padding: 20px;
+            }
+            .report-filters {
+                flex-direction: column;
+            }
+            .btn-generar, .btn-excel {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">🏛️</div>
+            <div class="logo-text">
+                <strong>SED CAUCA</strong>
+                <span>PANEL ADMINISTRADOR</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a onclick="showSection('instituciones')" id="nav-instituciones" class="active">
+                <span>🏢</span> Instituciones y Sedes
+            </a>
+            <a onclick="showSection('reportes')" id="nav-reportes">
+                <span>📊</span> Reportes
+            </a>
+            <a onclick="showSection('circulares')" id="nav-circulares">
+                <span>📋</span> Circulares
+            </a>
+            <a onclick="showSection('usuarios')" id="nav-usuarios">
+                <span>👥</span> Usuarios
+            </a>
+        </nav>
+        <div class="sidebar-user">
+            <img src="https://ui-avatars.com/api/?name=Admin+SED&background=0D8ABC&color=fff" alt="Admin">
+            <div>
+                <strong>Administrador SED</strong>
+                <small>Gestión Central</small>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <div class="search-container" id="searchContainer">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Buscar institución, sede o municipio...">
+            </div>
+            <div class="top-actions">
+                <button class="icon-btn">🔔</button>
+                <button class="icon-btn">⚙️</button>
+                <button class="btn-logout" onclick="window.location.href='login.html'">Cerrar Sesión</button>
+            </div>
+        </header>
+
+        <section class="content-body">
+            <!-- SECCIÓN INSTITUCIONES Y SEDES -->
+            <div id="instituciones-section" class="section active-section">
+                <div class="page-header">
+                    <div>
+                        <h2>Instituciones y Sedes Educativas</h2>
+                        <p>Cauca, Colombia • Directorio Oficial de Instituciones y sus Sedes</p>
+                    </div>
+                </div>
+
+                <div class="filter-bar">
+                    <div class="tabs" id="filterTabs">
+                        <button class="tab-btn active" data-filter="all">Todas</button>
+                        <button class="tab-btn " data-filter="departamental">Departamentales</button>
+                        <button class="tab-btn " data-filter="municipal">Municipales</button>
+                        <button class="tab-btn " data-filter="all">localidad</button>
+                        <button class="tab-btn" data-filter="urbana">tipo institucion</button>
+                        <button class="tab-btn" data-filter="rural">tipo poblacion</button>
+                        <button class="tab-btn" data-filter="all">sector</button>
+                        <button class="tab-btn" data-filter="all">institucion educatica</button>
+                        <button class="tab-btn" data-filter="all">sede educativa</button>
+                    </div>
+                    <div class="actions">
+                        <select class="sort-select" id="sortSelect">
+                            <option value="default">Ordenar por Municipio</option>
+                            <option value="name">Ordenar por Nombre</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="cards-grid" id="cards-grid"></div>
+            </div>
+
+            <!-- SECCIÓN REPORTES -->
+            <div id="reportes-section" class="section">
+                <div class="page-header">
+                    <div>
+                        <p>Genera reportes personalizados y exporta a Excel</p>
+                    </div>
+                </div>
+
+                <div class="reportes-container">
+                    <h3 style="margin-bottom: 20px; color: #0f3b4c; font-weight: 600;">📋 Generador de Reportes</h3>
+                    <div class="report-filters">
+                        <div class="report-filter-group">
+                            <label>TIPO DE REPORTE</label>
+                            <select id="reporteTipo">
+                                <option value="todas">Todas las instituciones y sedes</option>
+                                <option value="instituciones">Solo instituciones educativas</option>
+                                <option value="sedes">Solo sedes educativas</option>
+                                <option value="urbanas">Instituciones urbanas</option>
+                                <option value="rurales">Instituciones rurales</option>
+                            </select>
+                        </div>
+                        <div class="report-filter-group">
+                            <label>MUNICIPIO</label>
+                            <select id="reporteMunicipio">
+                                <option value="todos">Todos los municipios</option>
+                                <option value="Popayán">Popayán</option>
+                                <option value="Tambo">Tambo</option>
+                                <option value="Timbío">Timbío</option>
+                                <option value="Cajibío">Cajibío</option>
+                                <option value="Santander de Quilichao">Santander de Quilichao</option>
+                                <option value="Puerto Tejada">Puerto Tejada</option>
+                                <option value="Patía">Patía</option>
+                                <option value="Morales">Morales</option>
+                            </select>
+                        </div>
+                        <div class="report-filter-group">
+                            <label>ESTADO DE SEGUIMIENTO</label>
+                            <select id="reporteEstado">
+                                <option value="todos">Todos los estados</option>
+                                <option value="Iniciado">Iniciado</option>
+                                <option value="En desarrollo">En desarrollo</option>
+                                <option value="Avanzado">Avanzado</option>
+                            </select>
+                        </div>
+                        <div class="report-filter-group">
+                            <button class="btn-generar" onclick="generarReporte()">
+                                <span>🔍</span> Generar Reporte
+                            </button>
+                        </div>
+                        <div class="report-filter-group">
+                            <button class="btn-excel" id="exportarBtn" onclick="exportarAExcel()">
+                                <span>📊</span> Exportar a Excel
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="report-table-container">
+                        <table class="report-table" id="reporteTabla">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>DANE</th>
+                                    <th>Municipio</th>
+                                    <th>Tipo poblacion</th>
+                                    <th>Sector</th>
+                                    <th>Población</th>
+                                    <th>tipo institucon</th>
+                                    <th>Responsable</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reporteTablaBody">
+                                <tr>
+                                    <td colspan="9" style="text-align: center; padding: 40px;">Selecciona los filtros y haz clic en "Generar Reporte"</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN CIRCULARES -->
+            <div id="circulares-section" class="section">
+                <div class="page-header">
+                    <div>
+                        <h2>Gestión de Circulares</h2>
+                        <p>Crear, editar y administrar comunicados oficiales</p>
+                    </div>
+                    <button class="btn-add" onclick="abrirModalCircular()">
+                        <span>+</span> Nueva Circular
+                    </button>
+                </div>
+                <div class="cards-grid" id="circulares-grid"></div>
+            </div>
+
+            <!-- SECCIÓN USUARIOS -->
+            <div id="usuarios-section" class="section">
+                <div class="page-header">
+                    <div>
+                        <h2>Usuarios y Funcionarios</h2>
+                        <p>Gestionar cuentas de acceso y roles en el sistema</p>
+                    </div>
+                    <button class="btn-add" onclick="abrirModalUsuario()">
+                        <span>+</span> Nuevo Usuario
+                    </button>
+                </div>
+                <div class="cards-grid" id="usuarios-grid"></div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- MODAL CIRCULAR -->
+<div id="modal-circular" class="modal">
+    <div class="modal-content">
+        <h3 id="modalCircularTitle">📄 Nueva Circular</h3>
+        <input type="hidden" id="circular-id">
+        <div class="form-group">
+            <label>Número de Circular *</label>
+            <input type="text" id="circular-numero" placeholder="Ej: 001-2024">
+        </div>
+        <div class="form-group">
+            <label>Título *</label>
+            <input type="text" id="circular-titulo" placeholder="Título de la circular">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Fecha *</label>
+                <input type="date" id="circular-fecha">
+            </div>
+            <div class="form-group">
+                <label>Dirigido a *</label>
+                <select id="circular-dirigido">
+                    <option value="Todos los establecimientos">Todos los establecimientos</option>
+                    <option value="Instituciones educativas">Instituciones educativas</option>
+                    <option value="Rectores">sede educativas</option>
+                    
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Novedades *</label>
+            <textarea id="circular-contenido" placeholder="1..."></textarea>
+            <textarea id="circular-contenido" placeholder="2..."></textarea>
+            <label>requisitos *</label>
+             <textarea id="circular-contenido" placeholder="1..."></textarea>
+             <textarea id="circular-contenido" placeholder="2..."></textarea>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-outline" onclick="cerrarModalCircular()">Cancelar</button>
+            <button class="btn-primary" onclick="guardarCircular()">Guardar Circular</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL USUARIO -->
+<div id="modal-usuario" class="modal">
+    <div class="modal-content">
+        <h3 id="modalUsuarioTitle">👤 Nuevo Usuario</h3>
+        <input type="hidden" id="usuario-id">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Usuario *</label>
+                <input type="text" id="usuario-username" placeholder="Nombre de usuario">
+            </div>
+            <div class="form-group">
+                <label>Contraseña *</label>
+                <input type="password" id="usuario-password" placeholder="Contraseña">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Nombre Completo *</label>
+            <input type="text" id="usuario-nombre" placeholder="Nombres y apellidos">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Correo Electrónico *</label>
+                <input type="email" id="usuario-email" placeholder="correo@ejemplo.com">
+            </div>
+            <div class="form-group">
+                <label>Rol *</label>
+                <select id="usuario-rol">
+                    <option value="admin">Administrador</option>
+                    <option value="funcionario">Funcionario</option>
+                    
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Institución / Dependencia *</label>
+            <input type="text" id="usuario-institucion" placeholder="Institución o dependencia asignada">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Estado</label>
+                <select id="usuario-estado">
+                    <option value="activo">Activo</option>
+                    <option value="inactivo">Inactivo</option>
+                </select>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-outline" onclick="cerrarModalUsuario()">Cancelar</button>
+            <button class="btn-primary" onclick="guardarUsuario()">Guardar Usuario</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL INSTITUCIÓN -->
+<div id="modal-institucion" class="modal">
+    <div class="modal-content">
+        <h3>📝 Registrar Institución Educativa o Sede</h3>
+        <input type="hidden" id="institucion-id">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Departamento</label>
+                <select id="institucion-departamento">
+                    <option value="Cauca">Cauca</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Municipio</label>
+                <select id="institucion-municipio">
+                    <option value="Popayán">Popayán</option>
+                    <option value="Tambo">Tambo</option>
+                    <option value="Timbío">Timbío</option>
+                    <option value="Cajibío">Cajibío</option>
+                    <option value="Santander de Quilichao">Santander de Quilichao</option>
+                    <option value="Puerto Tejada">Puerto Tejada</option>
+                    <option value="Patía">Patía</option>
+                    <option value="Morales">Morales</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Nombre de la Institución / Sede *</label>
+            <input type="text" id="institucion-nombre" placeholder="Ej: Institución Educativa San Sebastian">
+        </div>
+        <div class="form-group">
+            <label>Código DANE *</label>
+            <input type="text" id="institucion-dane" placeholder="Ej: 119001002345">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Sector</label>
+                <select id="institucion-sector">
+                    <option value="urbana">Urbano</option>
+                    <option value="rural">Rural</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Establecimiento educativo</label>
+                <select id="institucion-tipo">
+                    <option value="institucion">Institución Educativa</option>
+                    <option value="sede">Sede Educativa</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Tipo población</label>
+                <select id="institucion-poblacion">
+                    <option value="campesina">Campesina</option>
+                    <option value="indigena">Indígena</option>
+                    <option value="afrocolombiana">Afrocolombiana</option>
+                    <option value="mixta">Mixta</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Tipo institución</label>
+                <select id="institucion-naturaleza">
+                    <option value="publica">Pública</option>
+                    <option value="privada">Privada</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Rector / Responsable *</label>
+            <input type="text" id="institucion-rector" placeholder="Nombre del rector o responsable">
+        </div>
+        <div class="modal-actions">
+            <button class="btn-outline" onclick="cerrarModalInstitucion()">Cancelar</button>
+            <button class="btn-primary" onclick="guardarInstitucion()">Guardar Registro</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // DATA MODEL
+    let instituciones = [
+        { id: 1, nombre: "I.E. Francisco José de Caldas", dane: "119001002345", municipio: "Popayán", sector: "urbana", tipo: "institucion", poblacion: "mixta", naturaleza: "publica", telefono: "+57 2 823 4567", localidad: "Centro", email: "fjcaldas@educacion.gov.co", direccion: "Calle 5 #8-12 Centro", rector: "Dr. Ricardo Caicedo", estado: "Iniciado", semaforo: "rojo" },
+        { id: 2, nombre: "Sede Técnica Industrial - Anexo Caldas", dane: "119001009876", municipio: "Popayán", sector: "urbana", tipo: "sede", poblacion: "mixta", naturaleza: "publica", telefono: "+57 2 822 1122", localidad: "Industrial", email: "tecnica@educacion.gov.co", direccion: "Carrera 9 #12-34", rector: "Ing. Marcela López", estado: "En desarrollo", semaforo: "amarillo" },
+        { id: 3, nombre: "I.E. La Sierra", dane: "119007654321", municipio: "Cajibío", sector: "rural", tipo: "institucion", poblacion: "campesina", naturaleza: "publica", telefono: "+57 312 456 7890", localidad: "Vereda La Sierra", email: "lasierra@educacion.gov.co", direccion: "Vereda La Sierra", rector: "Esp. Pedro González", estado: "Iniciado", semaforo: "rojo" },
+        { id: 4, nombre: "Sede Agropecuaria El Carmelo", dane: "119003331122", municipio: "Santander de Quilichao", sector: "rural", tipo: "sede", poblacion: "campesina", naturaleza: "publica", telefono: "+57 2 823 9988", localidad: "Vereda El Carmelo", email: "agropecuario@educacion.gov.co", direccion: "Vereda El Carmelo", rector: "Mg. Ana María Ruiz", estado: "Avanzado", semaforo: "verde" },
+        { id: 5, nombre: "I.E. Nuestra Señora del Carmen", dane: "119005556677", municipio: "Puerto Tejada", sector: "urbana", tipo: "institucion", poblacion: "afrocolombiana", naturaleza: "publica", telefono: "+57 2 888 2345", localidad: "Centro", email: "carmen@educacion.gov.co", direccion: "Calle 10 #5-20", rector: "Dr. Carlos Arboleda", estado: "Iniciado", semaforo: "rojo" },
+        { id: 6, nombre: "I.E. Departamental La Esperanza", dane: "119009988776", municipio: "Patía", sector: "rural", tipo: "institucion", poblacion: "campesina", naturaleza: "publica", telefono: "+57 310 987 6543", localidad: "Vereda La Esperanza", email: "esperanza@educacion.gov.co", direccion: "Vereda La Esperanza", rector: "Luz Dary Molina", estado: "En desarrollo", semaforo: "amarillo" },
+        { id: 7, nombre: "Sede Comercial Santa Bárbara", dane: "119004567890", municipio: "Morales", sector: "urbana", tipo: "sede", poblacion: "mixta", naturaleza: "publica", telefono: "+57 322 876 5432", localidad: "Centro", email: "santabarbara@educacion.gov.co", direccion: "Calle 3 #8-45", rector: "Esp. Diana Caicedo", estado: "Avanzado", semaforo: "verde" },
+        { id: 8, nombre: "Centro Educativo Rural La Montaña", dane: "119002223334", municipio: "Timbío", sector: "rural", tipo: "institucion", poblacion: "indigena", naturaleza: "publica", telefono: "+57 311 556 7788", localidad: "Vereda La Montaña", email: "lamontana@educacion.gov.co", direccion: "Vereda La Montaña", rector: "Prof. Héctor Rivas", estado: "Iniciado", semaforo: "rojo" }
+    ];
+    
+    let circulares = [
+        { id: 1, numero: "001-2024", titulo: "Inicio del año escolar 2024", fecha: "2024-01-15", dirigido: "Todos los establecimientos", contenido: "Novedades1................requisito1" },
+        { id: 2, numero: "002-2024", titulo: "Jornada de Matrículas", fecha: "2024-01-20", dirigido: "Instituciones educativas", contenido: "Novedades1................requisito1" }
+    ];
+    
+    let usuarios = [
+        { id: 1, username: "admin", password: "admin123", nombre: "Administrador SED", rol: "admin", institucion: "SED Central", email: "admin@sedcauca.gov.co", estado: "activo" },
+        { id: 2, username: "rector1", password: "rector123", nombre: "Ricardo Caicedo", rol: "rector", institucion: "I.E. Francisco José de Caldas", email: "rcaicedo@fjcaldas.edu.co", estado: "activo" }
+    ];
+    
+    let currentFilter = "all";
+    let currentSort = "default";
+    let searchTerm = "";
+    let currentSection = "instituciones";
+    let reporteData = [];
+    
+    function showSection(section) {
+        currentSection = section;
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active-section'));
+        document.getElementById(`${section}-section`).classList.add('active-section');
+        
+        document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+        document.getElementById(`nav-${section}`).classList.add('active');
+        
+        const searchContainer = document.getElementById('searchContainer');
+        if (section === 'reportes') {
+            searchContainer.style.display = 'none';
+        } else {
+            searchContainer.style.display = 'flex';
+            document.getElementById('searchInput').value = '';
+            renderCurrentView();
+        }
+        
+        if (section === 'reportes') {
+            actualizarEstadisticas();
+        } else {
+            renderCurrentView();
+        }
+    }
+    
+    function renderCurrentView() {
+        if (currentSection === 'instituciones') renderInstituciones();
+        else if (currentSection === 'circulares') renderCirculares();
+        else if (currentSection === 'usuarios') renderUsuarios();
+    }
+    
+    function renderInstituciones() {
+        let filtered = instituciones.filter(inst => {
+            if (currentFilter !== "all") {
+                if (currentFilter === "institucion" && inst.tipo !== "institucion") return false;
+                if (currentFilter === "sede" && inst.tipo !== "sede") return false;
+                if (currentFilter === "urbana" && inst.sector !== "urbana") return false;
+                if (currentFilter === "rural" && inst.sector !== "rural") return false;
+            }
+            if (searchTerm !== "") {
+                const term = searchTerm.toLowerCase();
+                return inst.nombre.toLowerCase().includes(term) || inst.dane.includes(term) || inst.municipio.toLowerCase().includes(term);
+            }
+            return true;
+        });
+        
+        if (currentSort === "name") {
+            filtered.sort((a,b) => a.nombre.localeCompare(b.nombre));
+        } else {
+            filtered.sort((a,b) => a.municipio.localeCompare(b.municipio));
+        }
+        
+        const container = document.getElementById('cards-grid');
+        let html = '';
+        filtered.forEach(inst => {
+            const tipoBadge = inst.tipo === "institucion" ? "🏛️ Institución Educativa" : "📍 Sede Educativa";
+            const sectorTag = inst.sector === "urbana" ? "Urbano" : "Rural";
+            const semaforoClass = inst.semaforo;
+            const estadoTexto = inst.estado;
+            const iniciales = inst.rector ? inst.rector.split(' ').map(n=>n[0]).join('').substring(0,2) : "R";
+            
+            html += `
+                <div class="card">
+                    <div class="card-tag">📌 DANE: ${inst.dane} • ${inst.naturaleza === 'publica' ? 'Pública' : 'Privada'} • ${sectorTag}</div>
+                    <h3>${escapeHtml(inst.nombre)}</h3>
+                    <div class="location">📍 ${inst.municipio}, Cauca</div>
+                    <div class="location">${tipoBadge}</div>
+                    <div class="estado">
+                        <span class="semaforo ${semaforoClass}"></span>
+                        <span class="texto-estado">Seguimiento: ${estadoTexto}</span>
+                    </div>
+                    <div class="rector-pill">
+                        <div class="avatar">${iniciales}</div>
+                        <div>
+                            <strong>Responsable</strong>
+                            <span>${escapeHtml(inst.rector)}</span>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <button class="btn-outline" onclick="alert('Teléfono: ${inst.telefono || 'No registrado'}\\nCorreo: ${inst.email || 'No registrado'}\\nDirección: ${inst.direccion || 'No registrada'}\\nLocalidad: ${inst.localidad || 'No registrada'}')">📞 Contacto</button>
+                        <a href="#" class="btn-primary" style="text-decoration: none;" onclick="alert('📋 Formulario de solicitud para ${inst.nombre}')">📋 llenar solicitud</a>
+                    </div>
+                </div>
+            `;
+        });
+        
+        html += `
+            <div class="card add-card" onclick="abrirModalInstitucion()">
+                <div class="plus-circle">+</div>
+                <strong>Agregar Institución o Sede</strong>
+                <p>Registrar nueva institución educativa o sede en el sistema oficial.</p>
+            </div>
+        `;
+        container.innerHTML = html;
+    }
+    
+    // CRUD CIRCULARES
+    function renderCirculares() {
+        const container = document.getElementById('circulares-grid');
+        if (circulares.length === 0) {
+            container.innerHTML = `<div class="card" style="text-align: center; grid-column: 1/-1;"><p>No hay circulares publicadas. Haz clic en "Nueva Circular" para crear una.</p></div>`;
+            return;
+        }
+        container.innerHTML = circulares.map(c => `
+            <div class="card">
+                <div class="card-tag">📄 Circular N° ${escapeHtml(c.numero)}</div>
+                <h3>nombre: ${escapeHtml(c.titulo)}</h3>
+                <div class="location">📅 ${c.fecha}</div>
+                <div class="location">🎯 Dirigido a: ${c.dirigido}</div>
+                <p style="margin: 12px 0; color: #4b6b87;">${escapeHtml(c.contenido.substring(0, 100))}${c.contenido.length > 100 ? '...' : ''}</p>
+                <div class="card-footer">
+                    <button class="btn-outline" onclick="verCircular(${c.id})">👁️ Ver completo</button>
+                    <button class="btn-outline" onclick="editarCircular(${c.id})">✏️ Editar</button>
+                    <button class="btn-danger" onclick="eliminarCircular(${c.id})">🗑️ Eliminar</button>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    function abrirModalCircular(id = null) {
+        const modal = document.getElementById('modal-circular');
+        modal.style.display = 'flex';
+        if (id) {
+            const c = circulares.find(c => c.id === id);
+            if (c) {
+                document.getElementById('modalCircularTitle').innerText = '✏️ Editar Circular';
+                document.getElementById('circular-id').value = c.id;
+                document.getElementById('circular-numero').value = c.numero;
+                document.getElementById('circular-titulo').value = c.titulo;
+                document.getElementById('circular-fecha').value = c.fecha;
+                document.getElementById('circular-dirigido').value = c.dirigido;
+                document.getElementById('circular-contenido').value = c.contenido;
+            }
+        } else {
+            document.getElementById('modalCircularTitle').innerText = '📄 Nueva Circular';
+            document.getElementById('circular-id').value = '';
+            document.getElementById('circular-numero').value = '';
+            document.getElementById('circular-titulo').value = '';
+            document.getElementById('circular-fecha').value = new Date().toISOString().split('T')[0];
+            document.getElementById('circular-dirigido').value = 'Todos los establecimientos';
+            document.getElementById('circular-contenido').value = '';
+        }
+    }
+    
+    function cerrarModalCircular() {
+        document.getElementById('modal-circular').style.display = 'none';
+    }
+    
+    function guardarCircular() {
+        const id = document.getElementById('circular-id').value;
+        const numero = document.getElementById('circular-numero').value;
+        const titulo = document.getElementById('circular-titulo').value;
+        const fecha = document.getElementById('circular-fecha').value;
+        const dirigido = document.getElementById('circular-dirigido').value;
+        const contenido = document.getElementById('circular-contenido').value;
+        
+        if (!numero || !titulo || !fecha || !contenido) {
+            alert("Por favor completa todos los campos obligatorios");
+            return;
+        }
+        
+        const circular = { numero, titulo, fecha, dirigido, contenido };
+        
+        if (id) {
+            const index = circulares.findIndex(c => c.id == id);
+            circulares[index] = { ...circulares[index], ...circular };
+            alert("Circular actualizada exitosamente");
+        } else {
+            const nuevoId = circulares.length > 0 ? Math.max(...circulares.map(c => c.id)) + 1 : 1;
+            circulares.push({ id: nuevoId, ...circular });
+            alert("Circular creada exitosamente");
+        }
+        cerrarModalCircular();
+        renderCirculares();
+    }
+    
+    function verCircular(id) {
+        const c = circulares.find(c => c.id === id);
+        if (c) {
+            alert(`📄 CIRCULAR N° ${c.numero}\n\n📌 Título: ${c.titulo}\n📅 Fecha: ${c.fecha}\n🎯 Dirigido a: ${c.dirigido}\n\n📝 Contenido:\n${c.contenido}`);
+        }
+    }
+    
+    function editarCircular(id) {
+        abrirModalCircular(id);
+    }
+    
+    function eliminarCircular(id) {
+        if (confirm("¿Está seguro de eliminar esta circular? Esta acción no se puede deshacer.")) {
+            circulares = circulares.filter(c => c.id !== id);
+            renderCirculares();
+            alert("Circular eliminada exitosamente");
+        }
+    }
+    
+    // CRUD USUARIOS
+    function renderUsuarios() {
+        const container = document.getElementById('usuarios-grid');
+        if (usuarios.length === 0) {
+            container.innerHTML = `<div class="card" style="text-align: center; grid-column: 1/-1;"><p>No hay usuarios registrados. Haz clic en "Nuevo Usuario" para crear uno.</p></div>`;
+            return;
+        }
+        container.innerHTML = usuarios.map(u => `
+            <div class="card">
+                <div class="card-tag">${u.rol === 'admin' ? '👑 Administrador' : u.rol === 'funcionario' ? '👔 Funcionario' : ''}</div>
+                <h3>${escapeHtml(u.nombre)}</h3>
+                <div class="location">👤 Usuario: ${u.username}</div>
+                <div class="location">📧 ${u.email}</div>
+                <div class="location">🏛️ ${u.institucion}</div>
+                <div class="estado">
+                    <span class="semaforo ${u.estado === 'activo' ? 'verde' : 'rojo'}"></span>
+                    <span class="texto-estado">${u.estado === 'activo' ? 'Activo' : 'Inactivo'}</span>
+                </div>
+                <div class="card-footer">
+                    <button class="btn-outline" onclick="editarUsuario(${u.id})">✏️ Editar</button>
+                    <button class="btn-danger" onclick="eliminarUsuario(${u.id})">🗑️ Eliminar</button>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    function abrirModalUsuario(id = null) {
+        const modal = document.getElementById('modal-usuario');
+        modal.style.display = 'flex';
+        if (id) {
+            const u = usuarios.find(u => u.id === id);
+            if (u) {
+                document.getElementById('modalUsuarioTitle').innerText = '✏️ Editar Usuario';
+                document.getElementById('usuario-id').value = u.id;
+                document.getElementById('usuario-username').value = u.username;
+                document.getElementById('usuario-password').value = u.password;
+                document.getElementById('usuario-nombre').value = u.nombre;
+                document.getElementById('usuario-email').value = u.email;
+                document.getElementById('usuario-rol').value = u.rol;
+                document.getElementById('usuario-institucion').value = u.institucion;
+                document.getElementById('usuario-estado').value = u.estado;
+            }
+        } else {
+            document.getElementById('modalUsuarioTitle').innerText = '👤 Nuevo Usuario';
+            document.getElementById('usuario-id').value = '';
+            document.getElementById('usuario-username').value = '';
+            document.getElementById('usuario-password').value = '';
+            document.getElementById('usuario-nombre').value = '';
+            document.getElementById('usuario-email').value = '';
+            document.getElementById('usuario-rol').value = 'funcionario';
+            document.getElementById('usuario-institucion').value = '';
+            document.getElementById('usuario-estado').value = 'activo';
+        }
+    }
+    
+    function cerrarModalUsuario() {
+        document.getElementById('modal-usuario').style.display = 'none';
+    }
+    
+    function guardarUsuario() {
+        const id = document.getElementById('usuario-id').value;
+        const username = document.getElementById('usuario-username').value;
+        const password = document.getElementById('usuario-password').value;
+        const nombre = document.getElementById('usuario-nombre').value;
+        const email = document.getElementById('usuario-email').value;
+        const rol = document.getElementById('usuario-rol').value;
+        const institucion = document.getElementById('usuario-institucion').value;
+        const estado = document.getElementById('usuario-estado').value;
+        
+        if (!username || !password || !nombre || !email || !institucion) {
+            alert("Por favor completa todos los campos obligatorios");
+            return;
+        }
+        
+        const usuario = { username, password, nombre, email, rol, institucion, estado };
+        
+        if (id) {
+            const index = usuarios.findIndex(u => u.id == id);
+            usuarios[index] = { ...usuarios[index], ...usuario };
+            alert("Usuario actualizado exitosamente");
+        } else {
+            if (usuarios.some(u => u.username === username)) {
+                alert("El nombre de usuario ya existe. Por favor elige otro.");
+                return;
+            }
+            const nuevoId = usuarios.length > 0 ? Math.max(...usuarios.map(u => u.id)) + 1 : 1;
+            usuarios.push({ id: nuevoId, ...usuario });
+            alert("Usuario creado exitosamente");
+        }
+        cerrarModalUsuario();
+        renderUsuarios();
+    }
+    
+    function editarUsuario(id) {
+        abrirModalUsuario(id);
+    }
+    
+    function eliminarUsuario(id) {
+        if (confirm("¿Está seguro de eliminar este usuario? Esta acción no se puede deshacer.")) {
+            usuarios = usuarios.filter(u => u.id !== id);
+            renderUsuarios();
+            alert("Usuario eliminado exitosamente");
+        }
+    }
+    
+    // Funciones de reportes e instituciones
+    function actualizarEstadisticas() {
+        const institucionesList = instituciones.filter(i => i.tipo === 'institucion');
+        const sedesList = instituciones.filter(i => i.tipo === 'sede');
+        const urbanas = instituciones.filter(i => i.sector === 'urbana');
+        const rurales = instituciones.filter(i => i.sector === 'rural');
+        
+        // Crear stats si no existen
+        
+        const reportesContainer = document.querySelector('.reportes-container');
+        if (!document.querySelector('.stats-grid')) {
+            reportesContainer.insertAdjacentHTML('afterbegin', statsHtml);
+        } else {
+            document.querySelector('.stats-grid').outerHTML = statsHtml;
+        }
+    }
+    
+    function generarReporte() {
+        const tipo = document.getElementById('reporteTipo').value;
+        const municipio = document.getElementById('reporteMunicipio').value;
+        const estado = document.getElementById('reporteEstado').value;
+        
+        let filtered = [...instituciones];
+        
+        if (tipo === 'instituciones') {
+            filtered = filtered.filter(i => i.tipo === 'institucion');
+        } else if (tipo === 'sedes') {
+            filtered = filtered.filter(i => i.tipo === 'sede');
+        } else if (tipo === 'urbanas') {
+            filtered = filtered.filter(i => i.sector === 'urbana');
+        } else if (tipo === 'rurales') {
+            filtered = filtered.filter(i => i.sector === 'rural');
+        }
+        
+        if (municipio !== 'todos') {
+            filtered = filtered.filter(i => i.municipio === municipio);
+        }
+        
+        if (estado !== 'todos') {
+            filtered = filtered.filter(i => i.estado === estado);
+        }
+        
+        reporteData = filtered;
+        
+        const tbody = document.getElementById('reporteTablaBody');
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 40px;">No se encontraron resultados con los filtros seleccionados</td></tr>';
+            return;
+        }
+        
+        tbody.innerHTML = filtered.map(i => {
+            let badgeClass = '';
+            if (i.estado === 'Iniciado') badgeClass = 'iniciado';
+            else if (i.estado === 'En desarrollo') badgeClass = 'en-desarrollo';
+            else if (i.estado === 'Avanzado') badgeClass = 'avanzado';
+            
+            return `
+                <tr>
+                    <td><strong>${escapeHtml(i.nombre)}</strong></td>
+                    <td>${i.dane}</td>
+                    <td>${i.municipio}</td>
+                    <td>${i.tipo === 'institucion' ? '🏛️ Institución' : '📍 Sede'}</td>
+                    <td>${i.sector === 'urbana' ? 'Urbano' : 'Rural'}</td>
+                    <td>${i.poblacion === 'campesina' ? '👨‍🌾 Campesina' : i.poblacion === 'indigena' ? '🏹 Indígena' : i.poblacion === 'afrocolombiana' ? '🌍 Afrocolombiana' : 'Mixta'}</td>
+                    <td>${i.naturaleza === 'publica' ? '🏛️ Pública' : '🏢 Privada'}</td>
+                    <td>${escapeHtml(i.rector)}</td>
+                    <td><span class="badge-estado ${badgeClass}">${i.estado}</span></td>
+                </tr>
+            `;
+        }).join('');
+    }
+    
+    function exportarAExcel() {
+        if (reporteData.length === 0) {
+            alert('⚠️ Primero genera un reporte haciendo clic en "Generar Reporte"');
+            return;
+        }
+        
+        const datosExportar = reporteData.map(i => ({
+            'Nombre': i.nombre,
+            'Código DANE': i.dane,
+            'Municipio': i.municipio,
+            'Tipo': i.tipo === 'institucion' ? 'Institución Educativa' : 'Sede Educativa',
+            'Sector': i.sector === 'urbana' ? 'Urbano' : 'Rural',
+            'Tipo Población': i.poblacion === 'campesina' ? 'Campesina' : i.poblacion === 'indigena' ? 'Indígena' : i.poblacion === 'afrocolombiana' ? 'Afrocolombiana' : 'Mixta',
+            'Naturaleza': i.naturaleza === 'publica' ? 'Pública' : 'Privada',
+            'Responsable': i.rector,
+            'Estado Seguimiento': i.estado,
+            'Teléfono': i.telefono || '',
+            'Correo': i.email || '',
+            'Dirección': i.direccion || '',
+            'Localidad': i.localidad || ''
+        }));
+        
+        const ws = XLSX.utils.json_to_sheet(datosExportar);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Reporte_Instituciones');
+        
+        const fecha = new Date().toISOString().split('T')[0];
+        XLSX.writeFile(wb, `reporte_instituciones_${fecha}.xlsx`);
+        
+        alert(`✅ Reporte exportado exitosamente con ${reporteData.length} registros`);
+    }
+    
+    function abrirModalInstitucion(id = null) {
+        const modal = document.getElementById('modal-institucion');
+        modal.style.display = 'flex';
+        if (id) {
+            const i = instituciones.find(i => i.id === id);
+            if (i) {
+                document.getElementById('institucion-id').value = i.id;
+                document.getElementById('institucion-nombre').value = i.nombre;
+                document.getElementById('institucion-dane').value = i.dane;
+                document.getElementById('institucion-municipio').value = i.municipio;
+                document.getElementById('institucion-sector').value = i.sector;
+                document.getElementById('institucion-tipo').value = i.tipo;
+                document.getElementById('institucion-poblacion').value = i.poblacion || 'mixta';
+                document.getElementById('institucion-naturaleza').value = i.naturaleza || 'publica';
+                document.getElementById('institucion-rector').value = i.rector || '';
+            }
+        } else {
+            document.getElementById('institucion-id').value = '';
+            document.getElementById('institucion-nombre').value = '';
+            document.getElementById('institucion-dane').value = '';
+            document.getElementById('institucion-municipio').value = 'Popayán';
+            document.getElementById('institucion-sector').value = 'urbana';
+            document.getElementById('institucion-tipo').value = 'institucion';
+            document.getElementById('institucion-poblacion').value = 'mixta';
+            document.getElementById('institucion-naturaleza').value = 'publica';
+            document.getElementById('institucion-rector').value = '';
+        }
+    }
+    
+    function cerrarModalInstitucion() {
+        document.getElementById('modal-institucion').style.display = 'none';
+    }
+    
+    function guardarInstitucion() {
+        const id = document.getElementById('institucion-id').value;
+        const estados = ['Iniciado', 'En desarrollo', 'Avanzado'];
+        const estadoRandom = estados[Math.floor(Math.random() * estados.length)];
+        const semaforoMap = { 'Iniciado': 'rojo', 'En desarrollo': 'amarillo', 'Avanzado': 'verde' };
+        
+        const institucion = {
+            nombre: document.getElementById('institucion-nombre').value,
+            dane: document.getElementById('institucion-dane').value,
+            municipio: document.getElementById('institucion-municipio').value,
+            sector: document.getElementById('institucion-sector').value,
+            tipo: document.getElementById('institucion-tipo').value,
+            poblacion: document.getElementById('institucion-poblacion').value,
+            naturaleza: document.getElementById('institucion-naturaleza').value,
+            rector: document.getElementById('institucion-rector').value,
+            telefono: '',
+            localidad: '',
+            email: '',
+            direccion: '',
+            estado: estadoRandom,
+            semaforo: semaforoMap[estadoRandom]
+        };
+        
+        if (!institucion.nombre || !institucion.dane || !institucion.rector) {
+            alert("Por favor completa los campos obligatorios: Nombre, DANE y Responsable");
+            return;
+        }
+        
+        if (id) {
+            const index = instituciones.findIndex(i => i.id == id);
+            instituciones[index] = { ...instituciones[index], ...institucion };
+            alert("Institución actualizada exitosamente");
+        } else {
+            const nuevoId = instituciones.length > 0 ? Math.max(...instituciones.map(i => i.id)) + 1 : 1;
+            instituciones.push({ id: nuevoId, ...institucion });
+            alert("Institución registrada exitosamente");
+        }
+        cerrarModalInstitucion();
+        renderInstituciones();
+        actualizarEstadisticas();
+    }
+    
+    function escapeHtml(str) { 
+        if(!str) return '';
+        return str.replace(/[&<>]/g, function(m){
+            if(m==='&') return '&amp;'; 
+            if(m==='<') return '&lt;'; 
+            if(m==='>') return '&gt;'; 
+            return m;
+        }); 
+    }
+    
+    // Event Listeners
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+        searchTerm = e.target.value;
+        renderCurrentView();
+    });
+    
+    document.getElementById('sortSelect').addEventListener('change', (e) => {
+        currentSort = e.target.value;
+        renderCurrentView();
+    });
+    
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFilter = btn.getAttribute('data-filter');
+            renderCurrentView();
+        });
+    });
+    
+    renderInstituciones();
+    actualizarEstadisticas();
+    renderCirculares();
+    renderUsuarios();
+</script>
+</body>
+</html>

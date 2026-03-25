@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SED CAUCA - Acceso al Sistema</title>
+    <style>
+        :root { --sed-dark: #0f172a; --accent: #2563eb; }
+        body { margin: 0; font-family: 'Segoe UI', sans-serif; background: var(--sed-dark); display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .login-card { background: white; padding: 40px; border-radius: 12px; width: 350px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .icon { font-size: 50px; margin-bottom: 10px; }
+        h2 { margin: 0; color: var(--sed-dark); font-size: 1.5rem; }
+        p { color: #64748b; margin-bottom: 25px; }
+        .form-group { text-align: left; margin-bottom: 15px; }
+        label { display: block; font-weight: 600; margin-bottom: 5px; color: #475569; }
+        select, input { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 6px; box-sizing: border-box; }
+        .btn-login { width: 100%; background: var(--accent); color: white; border: none; padding: 14px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-login:hover { background: #1d4ed8; }
+        .error { color: #e11d48; font-size: 0.9rem; display: none; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="icon">👤</div>
+        <h2>SISTEMA DE GESTIÓN</h2>
+        <p>Inspección y Vigilancia</p>
+
+        <form id="access-form">
+            <div class="form-group">
+                <label>Rol de Usuario</label>
+                <select id="role" required>
+                    <option value="" disabled selected>Seleccione su rol...</option>
+                    <option value="admin">Administrador</option>
+                    <option value="funcionario">Colaborador / Funcionario</option>
+                </select>
+            </div>
+               <div class="form-group">
+                    <label>Usuario (Cédula/Correo)</label>
+                    <input type="text" id="user-id" placeholder="Ingrese su usuario" required>
+                </div>
+            <div class="form-group">
+                <label>Contraseña</label>
+                <input type="password" id="password" placeholder="Clave de acceso (123)" required>
+            </div>
+
+            <button type="submit" class="btn-login">INGRESAR</button>
+            <p id="error-msg" class="error">Contraseña incorrecta. Intente con 123.</p>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('access-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const role = document.getElementById('role').value;
+            const pass = document.getElementById('password').value;
+            const error = document.getElementById('error-msg');
+
+            // MOCKUP VALIDATION (Clave: 123)
+            if (pass === "123") {
+                if (role === "admin") {
+                    // REDIRECCIÓN PARA EL ADMINISTRADOR
+                    window.location.href = "admin.html"; 
+                } else {
+                    // REDIRECCIÓN PARA EL FUNCIONARIO
+                    window.location.href = "funcionario.html";
+                }
+            } else {
+                error.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
