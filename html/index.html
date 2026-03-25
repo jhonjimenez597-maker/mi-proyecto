@@ -3,107 +3,73 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Módulo Inspección y Vigilancia</title>
-    <link rel="stylesheet" href="../css/index.css">
+    <title>SED CAUCA - Acceso al Sistema</title>
+    <style>
+        :root { --sed-dark: #0f172a; --accent: #2563eb; }
+        body { margin: 0; font-family: 'Segoe UI', sans-serif; background: var(--sed-dark); display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .login-card { background: white; padding: 40px; border-radius: 12px; width: 350px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .icon { font-size: 50px; margin-bottom: 10px; }
+        h2 { margin: 0; color: var(--sed-dark); font-size: 1.5rem; }
+        p { color: #64748b; margin-bottom: 25px; }
+        .form-group { text-align: left; margin-bottom: 15px; }
+        label { display: block; font-weight: 600; margin-bottom: 5px; color: #475569; }
+        select, input { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 6px; box-sizing: border-box; }
+        .btn-login { width: 100%; background: var(--accent); color: white; border: none; padding: 14px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-login:hover { background: #1d4ed8; }
+        .error { color: #e11d48; font-size: 0.9rem; display: none; margin-top: 10px; }
+    </style>
 </head>
 <body>
 
-<div class="container">
-    <header class="main-header">
-        <h2>solicitud de novedades</h2>
-    </header>
+    <div class="login-card">
+        <div class="icon">👤</div>
+        <h2>SISTEMA DE GESTIÓN</h2>
+        <p>Inspección y Vigilancia</p>
 
-    <div class="card">
-        <h3>Información General</h3>
-        <div class="grid-inputs">
+        <form id="access-form">
             <div class="form-group">
-                <label>Selecione circular</label>
-                <select id="tipo-novedad">
-                    <option value="reconocimiento">Circular...1</option>
-                    <option value="reconocimiento">Circular...2</option>
-                    <option value="reconocimiento">Circular...3</option>
-                    <option value="reconocimiento">Circular...4</option>
+                <label>Rol de Usuario</label>
+                <select id="role" required>
+                    <option value="" disabled selected>Seleccione su rol...</option>
+                    <option value="admin">Administrador</option>
+                    <option value="funcionario">Colaborador / Funcionario</option>
                 </select>
             </div>
-
-            <div class="form-group">
-                <label>Tipo de novedad</label>
-                <select id="tipo-novedad">
-                    <option value="reconocimiento">Reconocimiento Oficial</option>
-                    <option value="ampliacion">Ampliación</option>
-                    <option value="modificacion">Modificación</option>
-                </select>
-            </div>
-            
-            
-        
-            <div class="form-group">
-                <label>Fecha Solicitud</label>
-                <input type="date" id="fecha-solicitud">
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <h3>Requisitos Documentales</h3>
-        <div class="tabla-requisitos">
-            <div class="requisito-row header-row">
-                <span>Requisito Documental</span>
-                <span>Cargar PDF</span>
-                <span>Estado</span>
-                <span>Responsable</span>
-                <span>Observación por Requisito</span>
-            </div>
-            
-            <div class="requisito-row" id="req-1">
-                <span>1. Acta Original de la Asamblea firmada</span>
-                <input type="file" class="file-input" accept=".pdf">
-                <select class="estado-select">
-                    <option value="pendiente">🟠 Pendiente</option>
-                    <option value="completo">🟢 Completo</option>
-                </select>
-                <input type="text" class="responsable-input" placeholder="Nombre del responsable">
-                <input type="text" class="obs-especifica" placeholder="Nota sobre este documento...">
-            </div>
-
-            <div class="requisito-row" id="req-2">
-                <span>2. Aval de Cabildo / Autoridad Tradicional</span>
-                <input type="file" class="file-input" accept=".pdf">
-                <select class="estado-select">
-                    <option value="pendiente">🟠 Pendiente</option>
-                    <option value="completo">🟢 Completo</option>
-                </select>
-                <input type="text" class="responsable-input" placeholder="Nombre del responsable">
-                <input type="text" class="obs-especifica" placeholder="Nota sobre este documento...">
-            </div>
-        </div>
-    </div>
-
-    <div class="contenedor-inferior">
-        <div class="card evaluation-card">
-            <h3>Estado del Trámite</h3>
-            <div class="status-container">
-                <div class="semaforo-box">
-                    <span id="semaforo" class="luz rojo"></span>
-                    <strong id="textoEstado">Pendiente</strong>
+               <div class="form-group">
+                    <label>Usuario (Cédula/Correo)</label>
+                    <input type="text" id="user-id" placeholder="Ingrese su usuario" required>
                 </div>
-                <div class="progress-wrapper">
-                    <div class="progress-bg">
-                        <div id="barra" class="progress-fill"></div>
-                    </div>
-                    <span id="porcentaje-txt">0%</span>
-                </div>
+            <div class="form-group">
+                <label>Contraseña</label>
+                <input type="password" id="password" placeholder="Clave de acceso (123)" required>
             </div>
-            <button class="btn-evaluar" onclick="evaluar()">Evaluar Trámite</button>
-        </div>
 
-        <div class="card obs-general-card">
-            <h3>Observaciones Generales</h3>
-            <textarea id="observaciones" placeholder="Resumen general del trámite y hallazgos..."></textarea>
-        </div>
+            <button type="submit" class="btn-login">INGRESAR</button>
+            <p id="error-msg" class="error">Contraseña incorrecta. Intente con 123.</p>
+        </form>
     </div>
-</div>
 
-<script src="../Js/index.js"></script>
+    <script>
+        document.getElementById('access-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const role = document.getElementById('role').value;
+            const pass = document.getElementById('password').value;
+            const error = document.getElementById('error-msg');
+
+            // MOCKUP VALIDATION (Clave: 123)
+            if (pass === "123") {
+                if (role === "admin") {
+                    // REDIRECCIÓN PARA EL ADMINISTRADOR
+                    window.location.href = "admin.html"; 
+                } else {
+                    // REDIRECCIÓN PARA EL FUNCIONARIO
+                    window.location.href = "funcionario.html";
+                }
+            } else {
+                error.style.display = 'block';
+            }
+        });
+    </script>
 </body>
 </html>
